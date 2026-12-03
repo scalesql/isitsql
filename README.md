@@ -25,6 +25,9 @@ Please see the [Documentation](static/docs/Docs.md) for more details.
 
 ## What's New
 
+### Version 2.8.1 (December 2026)
+* Fix the query for Active Sessions to add missing sessions
+
 ### Version 2.8 (November 2026)
 * The executables in the ZIP file are signed
 * Previously, IsItSQL logged in to each server every minute.  This was the easiest way to catch failovers and other server changes.  The default life of a connection is still one minute but can be overridden in `isitsql.toml`.    
