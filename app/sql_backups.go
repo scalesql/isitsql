@@ -244,7 +244,7 @@ func (s *SqlServerWrapper) setBackups() error {
 		}
 	}
 
-	if time.Since(start) > time.Duration(5*time.Second) {
+	if time.Since(start) > time.Duration(10*time.Second) {
 		logrus.Debugf("long backup poll: %s (%s) duration=%s", serverName, fqdn, time.Since(start))
 	}
 
