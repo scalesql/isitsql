@@ -93,6 +93,19 @@ var TemplateFuncs = template.FuncMap{
 		}
 		return a / b
 	},
+	"addint64": func(a, b int64) int64 {
+		return a + b
+	},
+	// numunit splits a formatted value like "3.3 GB" so the unit
+	// can be styled smaller than the number
+	"numunit": func(s string) template.HTML {
+		num, unit, found := strings.Cut(s, " ")
+		if !found {
+			return template.HTML(template.HTMLEscapeString(s))
+		}
+		return template.HTML(template.HTMLEscapeString(num) +
+			`<span class="unit">` + template.HTMLEscapeString(unit) + `</span>`)
+	},
 	"bytes": func(s int64) string {
 		r := uint64(s)
 		sizes := []string{"B", "KB", "MB", "GB", "TB", "PB", "EB"}

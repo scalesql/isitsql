@@ -1,99 +1,164 @@
 {{ define "head" }}
-
-<script type='text/javascript' src='/static/js/jquery.tablesorter.min.js'></script>
-<script type='text/javascript' src='/static/js/jquery.tablesorter.widgets.min.js'></script>
-<script type='text/javascript' src='/static/js/parser-metric.js'></script>
-<script type='text/javascript' src='/static/js/parser-duration.js'></script> 
-
 <style>
-
-    .graphic-number {
-        font-size: 250%; 
-        margin-bottom: 0px;
-        }
-
+    .summary-section {
+        font-size: .8rem;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--bs-secondary);
+        margin: 1.5rem 0 .75rem;
+    }
+    .stat {
+        border: 1px solid var(--bs-border-color);
+        border-radius: .5rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+    }
+    .stat .card-body {
+        padding: 1rem 1.25rem;
+    }
+    .stat-label {
+        font-size: .85rem;
+        color: var(--bs-secondary);
+        margin-bottom: .25rem;
+    }
+    .stat-value {
+        font-size: 2.25rem;
+        font-weight: 500;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+    }
+    .stat-value .unit {
+        font-size: 1.1rem;
+        font-weight: 400;
+        color: var(--bs-secondary);
+        margin-left: .25rem;
+    }
+    .stat-sub {
+        font-size: .85rem;
+        color: var(--bs-secondary);
+        margin-top: .35rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .stat .progress {
+        height: 6px;
+        margin-top: .75rem;
+    }
+    .legend-dot {
+        display: inline-block;
+        width: .6rem;
+        height: .6rem;
+        border-radius: 50%;
+        margin-right: .25rem;
+        vertical-align: baseline;
+    }
 </style>
-{{ end }} 
+{{ end }}
 {{ define "menu-line-2" }}{{ end }}
 
 {{ define "content" }}
 
 <script type="text/javascript">
-    window.onload=function() {
-        setInterval(function() {window.location.reload();}, 60000);
+    window.onload = function () {
+        setInterval(function () { window.location.reload(); }, 60000);
     }
-
 </script>
 
-<script type="text/javascript">
+{{ $t := .TotalLine }}
+{{ $cpu := divideint $t.CoreUsageFactor $t.CPUCount }}
+{{ $memPct := int64topct $t.SQLServerMemoryKB $t.MemoryCapKB }}
+{{ $storageKB := addint64 $t.DataSizeKB $t.LogSizeKB }}
+{{ $dataPct := int64topct $t.DataSizeKB $storageKB }}
+{{ $logPct := int64topct $t.LogSizeKB $storageKB }}
 
-    $(function(){
-        $("#serverlist").tablesorter({
-            widgets: ["saveSort"],
-            dateFormat: "uk"
-        });
-
-    });
-
-</script>
 <div class="container">
-    <h1>Activity</h1>
-    <div class="row">
 
-        <div class="col" style="text-align: center;">
-            <p class="graphic-number">{{ .TotalLine.SQLPerSecond | comma }}</p>
-            <p>SQL/sec</p>
+    <h2 class="summary-section">Activity</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
 
-            <p class="graphic-number">{{ divideint .TotalLine.CoreUsageFactor .TotalLine.CPUCount }}%</p>
-            <p>CPU</p>
+        <div class="col">
+            <div class="card stat h-100"><div class="card-body">
+                <div class="stat-label">SQL / sec</div>
+                <div class="stat-value">{{ $t.SQLPerSecond | comma }}</div>
+                <div class="stat-sub">batch requests</div>
+            </div></div>
         </div>
-        <div class="col" style="text-align: center;">
-            <p class="graphic-number">{{ .TotalLine.DiskIO.ReadBytes | bytes }}</p>
-            <p>Read/sec</p>
 
-        <p class="graphic-number">{{ .TotalLine.DiskIO.Reads | comma }}</p>
-            <p>Reads IOPS</p>
+        <div class="col">
+            <div class="card stat h-100"><div class="card-body">
+                <div class="stat-label">CPU</div>
+                <div class="stat-value">{{ $cpu }}<span class="unit">%</span></div>
+                <div class="progress" role="progressbar" aria-label="CPU" aria-valuenow="{{ $cpu }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar {{ if ge $cpu 80 }}bg-danger{{ else if ge $cpu 60 }}bg-warning{{ else }}bg-success{{ end }}" style="width: {{ $cpu }}%"></div>
+                </div>
+            </div></div>
         </div>
-        <div class="col"  style="text-align: center;">
-        <p class="graphic-number">{{ .TotalLine.DiskIO.WriteBytes | bytes }}</p>
-            <p>Written/sec</p>
-       
-        <p class="graphic-number">{{ .TotalLine.DiskIO.Writes | comma }}</p>
-            <p>Write IOPS</p>
+
+        <div class="col">
+            <div class="card stat h-100"><div class="card-body">
+                <div class="stat-label">Read / sec</div>
+                <div class="stat-value">{{ $t.DiskIO.ReadBytes | bytes | numunit }}</div>
+                <div class="stat-sub">{{ $t.DiskIO.Reads | comma }} IOPS</div>
+            </div></div>
+        </div>
+
+        <div class="col">
+            <div class="card stat h-100"><div class="card-body">
+                <div class="stat-label">Written / sec</div>
+                <div class="stat-value">{{ $t.DiskIO.WriteBytes | bytes | numunit }}</div>
+                <div class="stat-sub">{{ $t.DiskIO.Writes | comma }} IOPS</div>
+            </div></div>
         </div>
     </div>
 
+    <h2 class="summary-section">Resources</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
 
-    <div class="row">
-        <h1>Resources</h1>
-
-        <div class="col" style="text-align: center;">
-            <p class="graphic-number">{{ .TotalLine.Count | comma}}</p>
-            <p>Instance{{ .TotalLine.Count | pluralize "s" }}</p>
-
-            <p class="graphic-number">{{ .TotalLine.MachineCount | comma }}</p>
-            <p>Server{{ .TotalLine.MachineCount | pluralize "s" }}</p>
-        </div>
-        <div class="col" style="text-align: center;">
-            <p class="graphic-number">{{ .TotalLine.CPUCount | commaint }}</p>
-            <p><span title="This is the core count that SQL Server sees.  These may be physical, virtual or hyper-threaded.">Core{{ .TotalLine.CPUCount | pluralize "s" }}<span></p>
-
-            <p class="graphic-number">{{ .TotalLine.SQLServerMemoryKB | kbtostring }}</p>
-            <p>Memory Used</p>
+        <div class="col">
+            <div class="card stat h-100"><div class="card-body">
+                <div class="stat-label">Instance{{ $t.Count | pluralize "s" }}</div>
+                <div class="stat-value">{{ $t.Count | comma }}</div>
+                <div class="stat-sub">on {{ $t.MachineCount | comma }} server{{ $t.MachineCount | pluralize "s" }}</div>
+            </div></div>
         </div>
 
-        <div class="col" style="text-align: center;">
-            <p class="graphic-number">{{ .TotalLine.Databases | commaint }}</p>
-            <p>Database{{ .TotalLine.Databases | pluralize "s" }}</p>
+        <div class="col">
+            <div class="card stat h-100"><div class="card-body">
+                <div class="stat-label">Core{{ $t.CPUCount | pluralize "s" }}</div>
+                <div class="stat-value">{{ $t.CPUCount | commaint }}</div>
+                <div class="stat-sub" title="This is the core count that SQL Server sees.  These may be physical, virtual or hyper-threaded.">as seen by SQL Server</div>
+            </div></div>
+        </div>
 
-            <p class="graphic-number">{{ .TotalLine.DataSizeKB | kbtostring }}</p>
-            <p>Data Files</p>
+        <div class="col">
+            <div class="card stat h-100"><div class="card-body">
+                <div class="stat-label">Memory Used</div>
+                <div class="stat-value">{{ $t.SQLServerMemoryKB | kbtostring | numunit }}</div>
+                <div class="stat-sub" title="The cap is the lower of max server memory or physical memory, per server">of {{ $t.MemoryCapKB | kbtostring }} cap &middot; {{ printf "%.0f" $memPct }}%</div>
+                <div class="progress" role="progressbar" aria-label="Memory used" aria-valuenow="{{ printf "%.0f" $memPct }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar bg-primary" style="width: {{ printf "%.0f" $memPct }}%"></div>
+                </div>
+            </div></div>
+        </div>
 
-            <p class="graphic-number">{{ .TotalLine.LogSizeKB | kbtostring }}</p>
-            <p>Log Files</p>
+        <div class="col">
+            <div class="card stat h-100"><div class="card-body">
+                <div class="stat-label">Storage</div>
+                <div class="stat-value">{{ $storageKB | kbtostring | numunit }}</div>
+                <div class="stat-sub">
+                    {{ $t.Databases | commaint }} database{{ $t.Databases | pluralize "s" }}
+                </div>
+                <div class="progress" aria-label="Data and log split">
+                    <div class="progress-bar bg-primary" role="progressbar" aria-label="Data files" style="width: {{ printf "%.0f" $dataPct }}%"></div>
+                    <div class="progress-bar bg-info" role="progressbar" aria-label="Log files" style="width: {{ printf "%.0f" $logPct }}%"></div>
+                </div>
+                <div class="stat-sub">
+                    <span class="legend-dot bg-primary"></span>Data {{ $t.DataSizeKB | kbtostring }}
+                    &nbsp;
+                    <span class="legend-dot bg-info"></span>Log {{ $t.LogSizeKB | kbtostring }}
+                </div>
+            </div></div>
         </div>
     </div>
 </div>
 
 {{ end }}
-
