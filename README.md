@@ -25,6 +25,9 @@ Please see the [Documentation](static/docs/Docs.md) for more details.
 
 ## What's New
 
+### Version 2.8.2 (December 2026)
+* Fix panic when saving JSON cache files
+
 ### Version 2.8.1 (December 2026)
 * Fix the query for Active Sessions to add missing sessions
 
