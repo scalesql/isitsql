@@ -1,7 +1,6 @@
 package app
 
 import (
-	"encoding/json"
 	"fmt"
 	"hash/fnv"
 	"os"
@@ -128,9 +127,7 @@ func (sw *SqlServerWrapper) writeCache() error {
 	dir := filepath.Join(wd, "cache")
 	fileName := filepath.Join(dir, fmt.Sprintf("server.%s.json", sw.MapKey))
 	//bb, err := json.MarshalIndent(sw.SqlServer, "", "\t")
-	sw.RLock()
-	bb, err := json.Marshal(sw.SqlServer)
-	sw.RUnlock()
+	bb, err := sw.marshalLocked("")
 	if err != nil {
 		return errors.Wrap(err, "json.marshalindent")
 	}

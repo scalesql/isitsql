@@ -1212,8 +1212,8 @@ func serverJSONPage(w http.ResponseWriter, req *http.Request) {
 		JSONError(w, "not found", http.StatusNotFound)
 		return
 	}
-	srv := wr.CloneSqlServer()
-	js, err := json.Marshal(srv)
+	// marshal under the lock: a clone shares maps with the poller
+	js, err := wr.marshalLocked("")
 	if err != nil {
 		JSONError(w, err, http.StatusInternalServerError)
 		return
@@ -1249,7 +1249,8 @@ func serverRawPage(w http.ResponseWriter, req *http.Request) {
 		htmlTitle = "Is It Sql"
 	}
 
-	j, err = json.MarshalIndent(s, "", "    ")
+	// marshal under the lock: the clone shares maps with the poller
+	j, err = wr.marshalLocked("    ")
 	if err != nil {
 		WinLogln("serverRawPage: JsonMarshall: ", err)
 	}
@@ -1271,7 +1272,7 @@ func serverRawPage(w http.ResponseWriter, req *http.Request) {
 	compressedSize = buf.Len()
 
 	// Mashal without the indents --------------------------------------------------
-	j2, err = json.Marshal(s)
+	j2, err = wr.marshalLocked("")
 	if err != nil {
 		WinLogln("serverRawPage: JsonMarshal2: ", err)
 	}

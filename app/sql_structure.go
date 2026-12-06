@@ -2,6 +2,7 @@ package app
 
 import (
 	"database/sql"
+	"encoding/json"
 	"html/template"
 	"net"
 	"path"
@@ -71,6 +72,20 @@ func (wr *SqlServerWrapper) CloneSqlServer() SqlServer {
 	wr.RLock()
 	defer wr.RUnlock()
 	return wr.SqlServer
+}
+
+// marshalLocked returns the server as JSON.  An empty indent is compact JSON.
+// The read lock is held while marshalling.  CloneSqlServer only copies the
+// struct so a clone shares its maps (Metrics and others) with the poller.
+// Marshalling a clone while the poller writes to one of those maps is a
+// "concurrent map" fatal error that can't be recovered and stops the service.
+func (wr *SqlServerWrapper) marshalLocked(indent string) ([]byte, error) {
+	wr.RLock()
+	defer wr.RUnlock()
+	if indent == "" {
+		return json.Marshal(wr.SqlServer)
+	}
+	return json.MarshalIndent(wr.SqlServer, "", indent)
 }
 
 // SqlServer holds the basic structure of a server we're polling
