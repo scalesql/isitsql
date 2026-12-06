@@ -336,7 +336,8 @@ func (srv SqlServer) IP2CSVString() string {
 func (srv SqlServer) IP2HTMLList() template.HTML {
 	var list string
 	for _, ip := range srv.IPAdresses {
-		list += "<li>" + ip + "</ip>"
+		// the addresses come from the monitored server so escape them
+		list += "<li>" + template.HTMLEscapeString(ip) + "</li>"
 	}
 	return template.HTML("<ul>" + list + "</ul>")
 }

@@ -199,6 +199,9 @@ var queryHistorySelect = `
   WHERE 1=1
 `
 
+// splitAndFormatMessage returns the job message as HTML with line breaks added.
+// The message comes from the monitored server and can hold anything, so it is
+// escaped first.  Only the markup added here is trusted.
 func splitAndFormatMessage(message string) string {
 	// Define a named regular expression pattern
 	pattern := `(?P<msg>\[SQLSTATE\s+\d+\]\s*(\(\w+\s*\d+\)\.?\s*)?)` // Matches individual words; you can customize this pattern as needed
@@ -206,6 +209,10 @@ func splitAndFormatMessage(message string) string {
 
 	var result strings.Builder
 	lastIndex := 0
+
+	// Escaping must come before any markup is added.
+	// It doesn't change the characters the pattern or the ". " split look for.
+	message = template.HTMLEscapeString(message)
 
 	// the first ". " will be the executed by unless the user name has that pattern.
 	// Executed as user: NT SERVICE\SQLAgent$SQL2016. The first message...
