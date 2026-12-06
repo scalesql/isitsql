@@ -37,6 +37,7 @@ func launchWebServer() {
 	group.DisableNotFoundHandler()
 	group.Use(panicHandler)
 	group.Use(prometheusMiddleware)
+	group.Use(crossOriginProtection)
 
 	//router := httprouter.New()
 

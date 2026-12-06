@@ -227,6 +227,7 @@ require_domain_certificate = true
 
 * Log in as `user@example.com`.  Logins for any other domain are rejected.
 * The user must be a direct member of `admin_group`
+* A login lasts seven days.  After that, log in again.
 * `login_domain` and `admin_group` are required for domain logins.  If either is missing, only `localhost` can save settings.
 * These values can only be changed in the file.  The file is read at each login so no restart is needed.
 * `require_domain_certificate` defaults to `false`.  If `true`, the login fails unless the domain controller's certificate passes two checks:
