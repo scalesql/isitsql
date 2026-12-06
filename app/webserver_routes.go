@@ -165,7 +165,8 @@ func launchWebServer() {
 		} else {
 			go func() {
 				WinLogln("runtime metrics at http://localhost:8092/debug/statsviz ")
-				log.Fatal(http.ListenAndServe(":8092", svmux))
+				// localhost only: this shows runtime internals and has no login
+				log.Fatal(http.ListenAndServe("localhost:8092", svmux))
 			}()
 		}
 	}
