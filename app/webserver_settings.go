@@ -668,16 +668,16 @@ func serverEditPage(w http.ResponseWriter, r *http.Request) {
 	}
 	context.FormValues = fv
 
-	// Hide the connection string if we can't save
-	if r.Method == "GET" && !canSaveFlag && len(s.CustomConnectionString) > 0 {
+	// Hide the connection string if we can't save, whatever the HTTP method
+	if !canSaveFlag && len(s.CustomConnectionString) > 0 {
 		fv.ConnectionString = ""
 		context.Message = "The connection string is hidden"
 		context.MessageClass = gui.MessageClassWarning
 	}
 
 	// Hide the password if we can't save
-	if r.Method == "GET" && !canSaveFlag && len(s.Password) > 0 {
-		fv.ConnectionString = ""
+	if !canSaveFlag && len(s.Password) > 0 {
+		fv.Password = ""
 		context.Message = "The password is hidden"
 		context.MessageClass = gui.MessageClassWarning
 	}
@@ -912,16 +912,16 @@ func serverDeletePage(w http.ResponseWriter, r *http.Request) {
 	}
 	context.FormValues = fv
 
-	// Hide the connection string if we can't save
-	if r.Method == "GET" && !context.EnableSave && len(s.CustomConnectionString) > 0 {
+	// Hide the connection string if we can't save, whatever the HTTP method
+	if !context.EnableSave && len(s.CustomConnectionString) > 0 {
 		fv.ConnectionString = ""
 		context.Message = "The connection string is hidden"
 		context.MessageClass = gui.MessageClassWarning
 	}
 
 	// Hide the password if we can't save
-	if r.Method == "GET" && !context.EnableSave && len(s.Password) > 0 {
-		fv.ConnectionString = ""
+	if !context.EnableSave && len(s.Password) > 0 {
+		fv.Password = ""
 		context.Message = "The password is hidden"
 		context.MessageClass = gui.MessageClassWarning
 	}
