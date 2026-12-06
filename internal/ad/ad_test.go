@@ -32,3 +32,26 @@ func TestParseCN(t *testing.T) {
 		assert.Equal(tc.want, got)
 	}
 }
+
+// These all fail before any network connection is made
+func TestValidateRejects(t *testing.T) {
+	assert := assert.New(t)
+	type test struct {
+		user, password, domain, group string
+		want                          string
+	}
+	tests := []test{
+		{"bill@other.com", "pw", "example.com", "admins", "logins are only allowed for the 'example.com' domain"},
+		{"x@ldap://attacker-host", "pw", "example.com", "admins", "logins are only allowed for the 'example.com' domain"},
+		{"bill@example.com.evil.com", "pw", "example.com", "admins", "logins are only allowed for the 'example.com' domain"},
+		{"bill", "pw", "example.com", "admins", "parsename: expected username@domain format"},
+		{"bill@EXAMPLE.com", "", "example.com", "admins", "invalid credentials"},
+		{"bill@example.com", "pw", "", "admins", "domain and group are required"},
+		{"bill@example.com", "pw", "example.com", "", "domain and group are required"},
+	}
+	for _, tc := range tests {
+		u, err := Validate(tc.user, tc.password, tc.domain, tc.group, true)
+		assert.EqualError(err, tc.want, tc.user)
+		assert.False(u.Admin, tc.user)
+	}
+}

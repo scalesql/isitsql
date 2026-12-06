@@ -25,7 +25,6 @@ func settingsPage(w http.ResponseWriter, r *http.Request) {
 		BackupHours      int
 		LogBackupMinutes int
 		HomePageTag      string
-		AdminDomainGroup string
 		// Profiling bool
 	}{
 		Context: Context{
@@ -150,7 +149,6 @@ func settingsPage(w http.ResponseWriter, r *http.Request) {
 			goto RenderForm
 		}
 
-		s.AdminDomainGroup = strings.TrimSpace(r.PostFormValue("adminGroup"))
 		err = s.Save()
 		if err == nil {
 			context.Message = "Settings saved"
@@ -169,7 +167,6 @@ RenderForm:
 	context.BackupHours = s.BackupAlertHours
 	context.LogBackupMinutes = s.LogBackupAlertMinutes
 	context.HomePageTag = s.HomePageTag
-	context.AdminDomainGroup = s.AdminDomainGroup
 
 	renderFSDynamic(w, "settings", context)
 }

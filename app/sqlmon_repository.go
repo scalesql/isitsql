@@ -3,12 +3,9 @@ package app
 import (
 	"context"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
-	"github.com/pelletier/go-toml/v2"
 	"github.com/pkg/errors"
 	"github.com/scalesql/isitsql/internal/mrepo"
 	"github.com/scalesql/isitsql/internal/settings"
@@ -17,27 +14,15 @@ import (
 
 // setupRepository sets up the SQL Server database repository
 func setupRepository() error {
-	exe, err := os.Executable()
+	config, found, err := readTOML()
 	if err != nil {
-		return errors.Wrap(err, "os.executable")
+		return errors.Wrap(err, "readtoml")
 	}
-	wd := filepath.Dir(exe)
-	fileName := filepath.Join(wd, "isitsql.toml")
-
-	// if the file doesn't exist, then we are done
-	if _, err := os.Stat(fileName); os.IsNotExist(err) {
+	if !found {
 		return nil // no config file, so nothing to do
 	}
-
-	// Read the file
-	fileBody, err := os.ReadFile(fileName)
-	if err != nil {
-		return errors.Wrap(err, "os.readfile")
-	}
-	var config IsItSQLTOML
-	err = toml.Unmarshal(fileBody, &config)
-	if err != nil {
-		return errors.Wrap(err, "toml.unmarshal")
+	if config.Auth.LoginDomain != "" || config.Auth.AdminGroup != "" {
+		WinLogf("isitsql.toml: auth.login_domain: '%s' auth.admin_group: '%s' auth.require_domain_certificate: %t", config.Auth.LoginDomain, config.Auth.AdminGroup, config.Auth.RequireDomainCertificate)
 	}
 
 	// set the connection lifetime

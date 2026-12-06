@@ -71,19 +71,8 @@
 
                 <div class="col-sm-7">
                     <small class="form-text text-muted">If this is set to localhost (the default), you must be on the server, accessing this page
-                        via localhost in order to change any settings</small>    
-                </div>
-            </div>
-
-            <div class="form-group mt-3">
-                <label for="adminGroup" class="col-sm-5 control-label">Setting Page Admin Group</label>
-                <div class="col-sm-5">
-                <input type="string" class="form-control" id="adminGroup" placeholder="" name="adminGroup" value="{{ .AdminDomainGroup }}"  aria-describedby="helpBlock">
-                </div>
-
-                <div class="col-sm-7 col-sm-offset-5">
-                    <small class="form-text text-muted">If set, members of this domain group can also save settings
-                    </small>    
+                        via localhost in order to change any settings.  Members of the <code>admin_group</code> set in
+                        <code>isitsql.toml</code> can also save after logging in.</small>    
                 </div>
             </div>
 

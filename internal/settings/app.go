@@ -43,7 +43,6 @@ type AppConfig struct {
 	ErrorReporting        bool               `json:"errorReporting"`
 	UsageReporting        bool               `json:"usageReporting"`
 	MetricHost            string             `json:"metricHost"`
-	AdminDomainGroup      string             `json:"adminDomainGroup"`
 	HomePageTag           string             `json:"homePageTag"`
 	SessionKey            string             `json:"sessionKey"`
 	AGAlertMB             int64              `json:"ag_alert_mb"`

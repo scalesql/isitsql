@@ -213,6 +213,27 @@ database = "IsItSQL"
 * IsItSQL will create the needed tables at startup
 * The Repository database server must be SQL Server 2016 or higher
 
+<a id="auth"></a>
+
+## Domain Login for Settings
+By default, settings can only be saved from the server itself using `localhost`.  Members of a domain group can also save settings after logging in at `/login`.  This is configured in `isitsql.toml`:
+
+```toml
+[auth]
+login_domain = "example.com"
+admin_group = "group_name"
+require_domain_certificate = true
+```
+
+* Log in as `user@example.com`.  Logins for any other domain are rejected.
+* The user must be a direct member of `admin_group`
+* `login_domain` and `admin_group` are required for domain logins.  If either is missing, only `localhost` can save settings.
+* These values can only be changed in the file.  The file is read at each login so no restart is needed.
+* `require_domain_certificate` defaults to `false`.  If `true`, the login fails unless the domain controller's certificate passes two checks:
+    * **chain**: it was issued by a certificate authority that the IsItSQL server trusts.  A domain-joined server normally trusts the domain's certificate authority already.
+    * **name**: it was issued to the domain (`example.com`) or to a host in the domain (`dc01.example.com`)
+* Each step of a login is written to the log with a `login:` prefix: the connection, the certificate (subject, issuer, names and expiration), the password check and the group check.  A certificate problem starts with `chain:` or `name:`.  If `require_domain_certificate` is `false`, the certificate is still checked and any problem is logged as a warning.  Check for those warnings before setting it to `true`.
+
 <a id="docs"></a>
 
 ## Server Documentation

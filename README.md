@@ -25,6 +25,13 @@ Please see the [Documentation](static/docs/Docs.md) for more details.
 
 ## What's New
 
+### Version 2.9 (December 2026)
+* Assorted security fixes
+* The TOML file now controls domain login.  Please refer to the documentation.
+
+
+
+
 ### Version 2.8.2 (December 2026)
 * Fix panic when saving JSON cache files
 * Clean up the Summary Infographic

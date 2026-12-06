@@ -106,32 +106,17 @@ func loginPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// Split the domain part out to use on the groups
-		_, _, err = ad.ParseName(r.FormValue("userName"))
-		if err != nil && !DEV {
-			context.Error = errors.Wrap(err, "ad.parsename")
+		// The domain and admin group only come from isitsql.toml
+		domain, group, requireCert, err := loginAuth()
+		if err != nil {
+			context.Error = err
+			GLOBAL_RINGLOG.Enqueue(errors.Wrap(err, "login").Error())
 			renderFSDynamic(w, "login-get", context)
 			return
 		}
-
-		// err = ad.Login(r.FormValue("userName"), r.FormValue("password"), true)
-		// if err != nil {
-		// 	context.Error = errors.Wrap(err, "ad.login")
-		// 	renderFSDynamic(w, "login-get", context)
-		// 	return
-		// }
-
-		stgs, err := settings.ReadConfig()
+		user, err := ad.Validate(r.FormValue("userName"), r.FormValue("password"), domain, group, requireCert)
 		if err != nil {
-			context.Error = errors.Wrap(err, "settings.readconfig")
-			GLOBAL_RINGLOG.Enqueue(errors.Wrap(err, "settings.readconfig").Error())
-			renderFSDynamic(w, "login-get", context)
-			return
-		}
-		group := stgs.AdminDomainGroup
-		user, err := ad.Validate(r.FormValue("userName"), r.FormValue("password"), group)
-		if err != nil {
-			context.Error = errors.Wrap(err, "ad.userhasgroup")
+			context.Error = errors.Wrap(err, "login")
 			renderFSDynamic(w, "login-get", context)
 			return
 		}
