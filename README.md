@@ -28,9 +28,7 @@ Please see the [Documentation](static/docs/Docs.md) for more details.
 ### Version 2.9 (December 2026)
 * Assorted security fixes
 * The TOML file now controls domain login.  Please refer to the documentation.
-
-
-
+* Update to GO 1.25.7
 
 ### Version 2.8.2 (December 2026)
 * Fix panic when saving JSON cache files
