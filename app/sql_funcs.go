@@ -19,6 +19,7 @@ import (
 	"github.com/kardianos/osext"
 	"github.com/pkg/errors"
 	"github.com/scalesql/isitsql/internal/dwaits"
+	"github.com/scalesql/isitsql/internal/hostname"
 	"github.com/scalesql/isitsql/internal/settings"
 	"github.com/sirupsen/logrus"
 	"golang.org/x/exp/slices"
@@ -261,8 +262,7 @@ func (list *ServerList) SortKeys() {
 }
 
 func getDNSEntries(fqdn string) ([]string, error) {
-	parts := strings.Split(fqdn, "\\")
-	host := parts[0]
+	host := hostname.CleanHost(fqdn)
 	ips, err := net.DefaultResolver.LookupHost(context.TODO(), host)
 	if err != nil {
 		return []string{}, err

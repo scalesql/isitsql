@@ -7,11 +7,11 @@ import (
 	"hash/fnv"
 	"net"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/pkg/errors"
 	"github.com/scalesql/isitsql/internal/failure"
+	"github.com/scalesql/isitsql/internal/hostname"
 	"github.com/scalesql/isitsql/internal/logring"
 	"github.com/scalesql/isitsql/internal/waitmap"
 	"github.com/scalesql/isitsql/internal/waitring"
@@ -86,8 +86,7 @@ func (b *Box) Start(ctx context.Context, repo *Repository, key string, connType 
 		b.connString = connString
 		b.ctx, b.ctxCanel = context.WithCancel(ctx)
 
-		parts := strings.Split(fqdn, "\\")
-		b.dnsHost = parts[0]
+		b.dnsHost = hostname.CleanHost(fqdn)
 
 		var err error
 		b.db, err = sql.Open(connType, connString)
