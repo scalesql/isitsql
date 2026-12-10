@@ -25,6 +25,9 @@ Please see the [Documentation](static/docs/Docs.md) for more details.
 
 ## What's New
 
+### Version 2.9.1 (December 2026)
+* Add Inventory Report
+
 ### Version 2.9 (December 2026)
 * Assorted security fixes
 * The TOML file now controls domain login.  Please refer to the documentation.

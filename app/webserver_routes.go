@@ -64,8 +64,12 @@ func launchWebServer() {
 	group.HandleFunc("GET /about", aboutPage)
 	group.HandleFunc("GET /docs", docsPage)
 	group.HandleFunc("GET /ips", ipPage)
+
 	group.HandleFunc("GET /versions", versionPage)
 	group.HandleFunc("GET /versions/csv", versionPageCSV)
+	group.HandleFunc("GET /inventory", inventoryPage)
+	group.HandleFunc("GET /inventory/csv", inventoryPageCSV)
+
 	group.HandleFunc("GET /memory", memoryPage)
 	group.HandleFunc("GET /usage", usagePage)
 	group.HandleFunc("GET /usage/csv", usagePageCSV)

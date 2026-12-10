@@ -94,7 +94,7 @@ type SqlServer struct {
 	// These fields are user entered
 	MapKey           string   `json:"map_key,omitempty"`
 	FriendlyName     string   `json:"friendly_name,omitempty"`
-	Tags             []string `json:"tags,omitempty"`
+	Tags             []string `json:"tags,omitempty"` // User Entered Tags
 	FQDN             string   `json:"fqdn,omitempty"`
 	ConnectionType   string   `json:"connection_type,omitempty"`
 	ConnectionString string   `json:"-"`

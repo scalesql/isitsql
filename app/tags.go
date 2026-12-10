@@ -3,6 +3,8 @@ package app
 import (
 	"strings"
 	"sync"
+
+	"golang.org/x/exp/slices"
 )
 
 type tag struct {
@@ -26,6 +28,23 @@ func (tl *tagList) getTags() tagMap {
 	tl.RLock()
 	defer tl.RUnlock()
 	return tl.Tags
+}
+
+// ForServer returns a string array of all the tags assigned to a server
+func (tl *tagList) ForServer(key string) []string {
+	tl.RLock()
+	defer tl.RUnlock()
+	tags := make([]string, 0)
+	for tagName, tag := range tl.Tags {
+		for server_key := range tag.Servers {
+			if strings.EqualFold(key, server_key) {
+				tags = append(tags, tagName)
+				continue
+			}
+		}
+	}
+	slices.Sort(tags)
+	return tags
 }
 
 type tagMap map[string]tag
