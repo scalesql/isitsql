@@ -437,14 +437,12 @@ func (s *SqlServerWrapper) GetServerMemory() error {
 	// Check for SQL Server 2005
 	if majorVersion == 9 {
 		row := db.QueryRow("SELECT physical_memory_in_bytes / 1024  FROM sys.dm_os_sys_info; ")
-
 		err := row.Scan(&pm)
 		if err != nil {
 			return errors.Wrap(err, "sql9: usedmemory")
 		}
 
 		row = db.QueryRow("SELECT cntr_value FROM sys.dm_os_performance_counters WHERE counter_name IN ('Total Server Memory (KB)'); ")
-
 		err = row.Scan(&sm)
 		if err != nil {
 			return errors.Wrap(err, "sql9: totalmemory")
@@ -452,17 +450,16 @@ func (s *SqlServerWrapper) GetServerMemory() error {
 
 	} else {
 		row := db.QueryRow("select available_physical_memory_kb, total_physical_memory_kb, system_memory_state_desc  from sys.dm_os_sys_memory; ")
-
 		err := row.Scan(&am, &pm, &memstate)
 		if err != nil {
 			return errors.Wrap(err, "sql10: totalmemory")
 		}
 
-		row = db.QueryRow("select physical_memory_in_use_kb from sys.dm_os_process_memory; ")
-
+		// this query should support Windows and Linux
+		row = db.QueryRow("SELECT cntr_value FROM sys.dm_os_performance_counters WHERE counter_name IN ('Total Server Memory (KB)'); ")
 		err = row.Scan(&sm)
 		if err != nil {
-			return errors.Wrap(err, "sql10: usedmemory")
+			return errors.Wrap(err, "sql10: totalmemory")
 		}
 
 		row = db.QueryRow("SELECT CAST(value_in_use AS BIGINT) AS max_memory FROM sys.configurations WHERE [name] = 'max server memory (MB)'")
