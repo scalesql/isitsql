@@ -271,7 +271,8 @@ func getDNSEntries(fqdn string) ([]string, error) {
 	return ips, nil
 }
 
-func (s *SqlServerWrapper) resetDB() error {
+// resetDB returns true if it rebuilt a connection
+func (s *SqlServerWrapper) resetDB() (bool, error) {
 	var ips []string
 	var err error
 
@@ -288,14 +289,15 @@ func (s *SqlServerWrapper) resetDB() error {
 	// check if the IP address changed
 	// if not, just exit
 	// if it has changed, we will rebuild the connection pool
+	// they come back from the function already sorted
 	if transport == "TCP" { // we already polled once and used TCP
 		ips, err = getDNSEntries(fqdn)
 		if err != nil {
-			return err
+			return false, err
 		}
 		// if we are using TCP/IP, and we already have a pool, and the IPs didn't change, return
 		if slices.Equal(ips, dnsAddresses) && db != nil {
-			return nil
+			return false, nil
 		}
 
 		if !slices.Equal(dnsAddresses, []string{}) {
@@ -308,7 +310,7 @@ func (s *SqlServerWrapper) resetDB() error {
 	db, err = sql.Open(connType, connString)
 	if err != nil {
 		WinLogln("Error opening database connection: ", err)
-		return errors.Wrap(err, "Open")
+		return true, errors.Wrap(err, "Open")
 	}
 
 	// Firewalls are blocking idle connections older than 60 minutes
@@ -328,10 +330,10 @@ func (s *SqlServerWrapper) resetDB() error {
 	err = oldDB.Close()
 	if err != nil {
 		WinLogln("Error closing database connection: ", err)
-		return errors.Wrap(err, "Close")
+		return true, errors.Wrap(err, "Close")
 	}
 
-	return nil
+	return true, nil
 }
 
 // Delete removes a server from polling

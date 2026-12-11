@@ -64,8 +64,9 @@ func (s *SqlServer) DisplayName() string {
 type SqlServerWrapper struct {
 	sync.RWMutex
 	SqlServer
-	DB   *sql.DB `json:"-"`
-	stop chan struct{}
+	DB     *sql.DB `json:"-"`
+	stop   chan struct{}
+	polled bool `json:"-"` // set to true after the first poll on startup
 }
 
 func (wr *SqlServerWrapper) CloneSqlServer() SqlServer {
@@ -131,9 +132,11 @@ type SqlServer struct {
 	PollCount     int           `json:"-"` // should be zero at startup
 
 	// All the fields are populated by the system
-	ServerName   string `json:"server_name,omitempty"` // ServerName holds @@SERVERNAME
-	PhysicalName string `json:"physical_name,omitempty"`
-	Domain       string `json:"domain,omitempty"`
+	ServerName         string `json:"server_name,omitempty"` // ServerName holds @@SERVERNAME
+	PhysicalName       string `json:"physical_name,omitempty"`
+	Domain             string `json:"domain,omitempty"`
+	SystemManufacturer string `json:"system_manufacturer,omitempty"`
+	SystemModel        string `json:"system_model,omitempty"`
 
 	// RecentCpu         [METRIC_ARRAY_SIZE]Cpu
 	StartTime         time.Time         `json:"start_time,omitempty"`

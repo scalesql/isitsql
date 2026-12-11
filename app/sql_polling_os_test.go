@@ -76,3 +76,51 @@ func TestOSVersion(t *testing.T) {
 		assert.Equal(tc.arch, v.arch)
 	}
 }
+
+func TestParseSystem(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		mfr   string
+		model string
+		ok    bool
+	}{
+		{
+			name:  "lenovo",
+			input: `System Manufacturer: 'LENOVO', System Model: 'mode_num'`,
+			mfr:   "LENOVO", model: "mode_num", ok: true,
+		},
+		{
+			name:  "vmware with commas",
+			input: `System Manufacturer: 'VMware, Inc.', System Model: 'VMware7,1'`,
+			mfr:   "VMware, Inc.", model: "VMware7,1", ok: true,
+		},
+		{
+			name:  "trailing period from error log",
+			input: `System Manufacturer: 'LENOVO', System Model: 'mode_num'.`,
+			mfr:   "LENOVO", model: "mode_num", ok: true,
+		},
+		{
+			name:  "empty values",
+			input: `System Manufacturer: '', System Model: ''`,
+			mfr:   "", model: "", ok: true,
+		},
+		{
+			name:  "no match",
+			input: `Some other error log line`,
+			ok:    false,
+		},
+		{
+			name: "empty string",
+			ok:   false,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			mfr, model, ok := parseSystem(tc.input)
+			assert.Equal(t, tc.ok, ok)
+			assert.Equal(t, tc.mfr, mfr)
+			assert.Equal(t, tc.model, model)
+		})
+	}
+}

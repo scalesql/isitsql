@@ -46,7 +46,7 @@ func (s *SqlServerWrapper) getAllMetrics(forcequick bool) (bool, error) {
 
 	thisSortPriority := 999999
 
-	err = s.resetDB()
+	changed, err := s.resetDB()
 	if err != nil {
 		s.Lock()
 		s.SortPriority = thisSortPriority - 1
@@ -82,6 +82,7 @@ func (s *SqlServerWrapper) getAllMetrics(forcequick bool) (bool, error) {
 	// Get availability groups
 	s.RLock()
 	majorVersion := s.MajorVersion
+	polled := s.polled
 	s.RUnlock()
 
 	if majorVersion >= 12 {
@@ -141,6 +142,13 @@ func (s *SqlServerWrapper) getAllMetrics(forcequick bool) (bool, error) {
 	err = s.PollContainer()
 	if err != nil {
 		WinLogln(errors.Wrap(err, "pollcontainer"))
+	}
+
+	if changed || !polled {
+		err = s.PollManufacturer()
+		if err != nil {
+			WinLogln(errors.Wrap(err, "pollmanufacturer"))
+		}
 	}
 
 	// err = s.GetCPUUsage()
@@ -314,6 +322,7 @@ func (s *SqlServerWrapper) getAllMetrics(forcequick bool) (bool, error) {
 
 	s.Lock()
 	s.SortPriority = thisSortPriority
+	s.polled = true
 	s.Unlock()
 
 	s.WriteToRepository()

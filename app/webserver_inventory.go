@@ -32,14 +32,16 @@ func inventoryPageCSV(w http.ResponseWriter, req *http.Request) {
 	rows := make([][]string, 0)
 	w.Header().Set("Content-Disposition", "attachment; filename=sql_server_inventory.csv")
 	w.Header().Set("Content-Type", req.Header.Get("Content-Type"))
-	row := []string{"instance", "domain", "computer", "version", "level", "update", "build", "edition", "os", "arch", "container", "installed", "cores", "memory_gb", "data_gb", "log_gb"}
+	row := []string{"instance", "domain", "computer", "version", "level", "update", "build", "edition", "os", "arch", "manufacturer", "model", "container", "installed", "cores", "memory_gb", "data_gb", "log_gb"}
 	rows = append(rows, row)
 	for _, s := range ss {
 		// tags := globalTagList.ForServer(s.MapKey)
 		// tagStr := strings.Join(tags, ", ")
 		row = []string{s.ServerName, s.Domain, s.PhysicalName, s.VersionString, s.ProductLevel,
 			s.ProductUpdateLevel, s.ProductVersion, s.ProductEdition,
-			s.OSName, s.OSArch, s.ContainerDescription,
+			s.OSName, s.OSArch,
+			s.SystemManufacturer, s.SystemModel,
+			s.ContainerDescription,
 			s.Installed.Format("2006-01-02"),
 			strconv.Itoa(s.CpuCount),
 			strconv.Itoa(int(s.PhysicalMemoryKB / (1024 * 1024))),
