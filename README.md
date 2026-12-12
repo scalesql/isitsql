@@ -27,6 +27,7 @@ Please see the [Documentation](static/docs/Docs.md) for more details.
 
 ### Version 2.9.1 (December 2026)
 * Add Inventory Report
+* Capture System Manufacturer and Model from the SQL Server Error Log
 
 ### Version 2.9 (December 2026)
 * Assorted security fixes
