@@ -175,28 +175,10 @@ func (s *SqlServerWrapper) GetLastSqlPerSecondString() string {
 //////////////////////////////////////
 // Local versions
 
-func (s *SqlServer) GetLastMetric(metric string) (*metricvaluering.MetricValue, error) {
-	var e metricvaluering.MetricValue
-
-	v, ok := s.Metrics[metric]
-	if !ok {
-		return &e, errors.New("Invalid metric")
-	}
-
-	m := v.V2.GetLastValue()
-	if m == nil {
-		return m, errors.New("GetLastMetric: No metric found")
-	}
-
-	return m, nil
-}
-
+// GetLastSqlPerSecond returns the value captured when the server was cloned.
+// It doesn't read the Metrics map, which the poller writes to.
 func (s *SqlServer) GetLastSqlPerSecond() int64 {
-	m, err := s.GetLastMetric("sql")
-	if err != nil {
-		return 0
-	}
-	return m.ValuePerSecond
+	return s.SqlPerSecond
 }
 
 func (s *SqlServer) GetLastSqlPerSecondString() string {

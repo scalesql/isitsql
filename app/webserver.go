@@ -159,7 +159,7 @@ func infoGraphicPage(w http.ResponseWriter, req *http.Request) {
 	context := Context{
 		Title:       "Summary - IsItSQL",
 		HeaderRight: fmt.Sprintf("Refreshed: %s (%s)", time.Now().Format("15:04:05"), version),
-		SortedKeys:  servers.SortedKeys,
+		SortedKeys:  servers.GetSortedKeys(),
 		TagList:     globalTagList.getTags(),
 		SelectedTag: "",
 		ErrorList:   getServerErrorList(),
@@ -223,7 +223,7 @@ func pollingPage(w http.ResponseWriter, req *http.Request) {
 		Context: Context{
 			Title:       "Is It SQL - Polling",
 			HeaderRight: fmt.Sprintf("Refreshed: %s (%s)", time.Now().Format("15:04:05"), version),
-			SortedKeys:  servers.SortedKeys,
+			SortedKeys:  servers.GetSortedKeys(),
 			TagList:     globalTagList.getTags(),
 			ErrorList:   getServerErrorList(),
 			AppConfig:   getGlobalConfig(),
@@ -246,7 +246,7 @@ func systemTagPage(w http.ResponseWriter, req *http.Request) {
 		Context: Context{
 			Title:       "Generated Tags - IsItSQL",
 			HeaderRight: fmt.Sprintf("Refreshed: %s (%s)", time.Now().Format("15:04:05"), version),
-			SortedKeys:  servers.SortedKeys,
+			SortedKeys:  servers.GetSortedKeys(),
 			TagList:     globalTagList.getTags(),
 			ErrorList:   getServerErrorList(),
 			AppConfig:   getGlobalConfig(),
@@ -301,7 +301,7 @@ func userTagPage(w http.ResponseWriter, req *http.Request) {
 		Context: Context{
 			Title:       "User Tags - IsItSQL",
 			HeaderRight: fmt.Sprintf("Refreshed: %s (%s)", time.Now().Format("15:04:05"), version),
-			SortedKeys:  servers.SortedKeys,
+			SortedKeys:  servers.GetSortedKeys(),
 			TagList:     globalTagList.getTags(),
 			ErrorList:   getServerErrorList(),
 			AppConfig:   getGlobalConfig(),
@@ -345,7 +345,7 @@ func tagPage(w http.ResponseWriter, req *http.Request) {
 		Title:       fmt.Sprintf("tag: %s - IsItSQL", tagParm),
 		Servers:     s,
 		HeaderRight: fmt.Sprintf("Refreshed: %s (%s)", time.Now().Format("15:04:05"), version),
-		SortedKeys:  servers.SortedKeys,
+		SortedKeys:  servers.GetSortedKeys(),
 		TagList:     globalTagList.getTags(),
 		SelectedTag: tagParm,
 		ErrorList:   getServerErrorList(),
@@ -762,9 +762,7 @@ func dashboardPage(w http.ResponseWriter, req *http.Request) {
 			}
 			// else just get the first three keys
 		} else {
-			servers.RLock()
-			sk := servers.SortedKeys
-			servers.RUnlock()
+			sk := servers.GetSortedKeys()
 
 			if len(sk) > 0 {
 				serverList[0] = sk[0]

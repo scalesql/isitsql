@@ -22,7 +22,9 @@ func main() {
 			regexp.MustCompile("http://localhost.+"),
 		),
 		colly.DisallowedURLFilters(
-			regexp.MustCompile(`/debug/pprof/profile`),
+			// Skip all pprof endpoints. Some (profile, trace) block for
+			// 30 seconds or more while they collect data.
+			regexp.MustCompile(`/debug/pprof/`),
 		),
 	)
 

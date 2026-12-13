@@ -16,7 +16,7 @@ func versionPage(w http.ResponseWriter, req *http.Request) {
 	context := Context{
 		Title:       "Versions - IsItSQL",
 		HeaderRight: fmt.Sprintf("Refreshed: %s (%s)", time.Now().Format("15:04:05"), version),
-		SortedKeys:  servers.SortedKeys,
+		SortedKeys:  servers.GetSortedKeys(),
 		TagList:     globalTagList.getTags(),
 		SelectedTag: "",
 		ErrorList:   getServerErrorList(),

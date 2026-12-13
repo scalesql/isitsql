@@ -244,9 +244,8 @@ func (list *ServerList) SortKeys() {
 	}
 
 	sm.BaseMap = bm
-	list.RLock()
-	sm.SortedKeys = make([]string, len(list.Servers))
-	list.RUnlock()
+	// size from the snapshot in bm, not the live list, which can change
+	sm.SortedKeys = make([]string, len(bm))
 
 	i := 0
 	for key := range sm.BaseMap {

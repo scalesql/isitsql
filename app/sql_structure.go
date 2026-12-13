@@ -72,7 +72,22 @@ type SqlServerWrapper struct {
 func (wr *SqlServerWrapper) CloneSqlServer() SqlServer {
 	wr.RLock()
 	defer wr.RUnlock()
-	return wr.SqlServer
+	return wr.snapshotLocked()
+}
+
+// snapshotLocked copies the server and fills in values that come from the
+// shared maps.  A copy of the struct shares its maps with the poller, so
+// pages must read these values from the copy and not from the maps.
+// The caller must hold wr's read lock.
+func (wr *SqlServerWrapper) snapshotLocked() SqlServer {
+	s := wr.SqlServer
+	s.SqlPerSecond = 0
+	if m, ok := wr.Metrics["sql"]; ok {
+		if v := m.V2.GetLastValue(); v != nil {
+			s.SqlPerSecond = v.ValuePerSecond
+		}
+	}
+	return s
 }
 
 // marshalLocked returns the server as JSON.  An empty indent is compact JSON.

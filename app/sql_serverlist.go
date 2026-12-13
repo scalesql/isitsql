@@ -14,6 +14,14 @@ type ServerList struct {
 	SortedKeys []string
 }
 
+// GetSortedKeys returns the sorted server keys.  SortKeys always stores a
+// new slice and never changes one after storing it, so callers can keep it.
+func (sl *ServerList) GetSortedKeys() []string {
+	sl.RLock()
+	defer sl.RUnlock()
+	return sl.SortedKeys
+}
+
 // SqlServerArray is an array of SQL Server pointers
 type SqlServerArray []SqlServer
 
@@ -81,7 +89,7 @@ func (sl *ServerList) CloneOne(key string) (SqlServer, bool) {
 		return s, false
 	}
 	wr.RLock()
-	s = wr.SqlServer
+	s = wr.snapshotLocked()
 	wr.RUnlock()
 	return s, true
 }
