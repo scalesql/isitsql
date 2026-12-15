@@ -25,9 +25,15 @@ Please see the [Documentation](static/docs/Docs.md) for more details.
 
 ## What's New
 
+### Version 2.10 (December 2026)
+* Fix concurrency issues
+* Fix memory polling for SQL Server on Linux
+* Improve parsing of named instances and ports
+
 ### Version 2.9.1 (December 2026)
 * Add Inventory Report
 * Capture System Manufacturer and Model from the SQL Server Error Log
+
 
 ### Version 2.9 (December 2026)
 * Assorted security fixes
